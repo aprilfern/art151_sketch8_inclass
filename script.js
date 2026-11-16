@@ -30,7 +30,7 @@ nn.on("load", () => {
     },
 
     // background color
-    background: [211, 206, 214]
+    background: [211, 211, 211]
 
     // background settings
 
@@ -62,13 +62,42 @@ nn.on("load", () => {
   // player sprite
 
   loadSprite(
-    "name",
+    "player", 
 
     // sprite file
-
+    "assets/loose sprites.png",
     {
-
-      // sprite animation
+    // sprite animation
+    sliceX: 4,
+    sliceY: 4,
+      anims: {
+    forward: {
+    from: 0,
+    to: 3,
+    speed: 5,
+    loop: true,
+    },
+      "left": {
+      from: 11,
+      to: 14,
+      speed: 10,
+      loop: true,
+      },
+  
+      "right": {
+        from: 29,
+        to: 32,
+        speed: 10,
+        loop: true,
+      },
+      
+      "down": {
+        from: 0,
+        to: 3,
+        speed: 10,
+        loop: true,
+      },
+    }
 
     }
   );
