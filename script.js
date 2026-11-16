@@ -1,6 +1,6 @@
 //SKETCH 8
-//COMPLETED BY: your name
-///DATE: 
+//COMPLETED BY: April Fernandez
+///DATE: 11/16/2026
 
 nn.on("load", () => {
 
@@ -30,6 +30,7 @@ nn.on("load", () => {
     },
 
     // background color
+    background: [211, 206, 214]
 
     // background settings
 
