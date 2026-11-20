@@ -1,16 +1,13 @@
 //SKETCH 8
 //COMPLETED BY: April Fernandez
 ///DATE: 11/16/2026
-
 nn.on("load", () => {
+
 
   // KAPLAY SETUP
 
   kaplay({
-
-    // button setup
-
-    buttons: {
+buttons: {
       moveUp: {
         keyboard: ["up", "w"],
         gamepad: ["dpad-up"],
@@ -28,191 +25,158 @@ nn.on("load", () => {
         gamepad: ["dpad-right"],
       },
     },
-
+    
     // background color
-    background: [211, 211, 211]
-
+    
     // background settings
-
+    background: [222,217,217],
   });
 
 
-
   // GLOBAL VARIABLES
-
 
   const SPEED = 120;
   const JUMP_FORCE = 500;
   const DEADZONE = 0.15;
 
-  let soundEffect;
+  let beeSound;
   let isPlaying = false;
   let bgm;
-
   let timeLeft = 30;
   let gameScore = 0;
-
   let spawnSide = "left";
 
 
-
-
   // SPRITES
-
-  // player sprite
-
-  loadSprite(
-    "player", 
-
-    // sprite file
-    "assets/loose sprites.png",
-    {
-    // sprite animation
+  loadSprite("player", "assets/playersprite.png", {
     sliceX: 4,
     sliceY: 4,
-      anims: {
-    forward: {
-    from: 0,
-    to: 3,
-    speed: 5,
-    loop: true,
-    },
-      "left": {
-      from: 11,
-      to: 14,
-      speed: 10,
-      loop: true,
-      },
-  
-      "right": {
-        from: 29,
-        to: 32,
-        speed: 10,
-        loop: true,
-      },
-      
-      "down": {
+    anims: {
+      forward: {
         from: 0,
         to: 3,
+        speed: 5,
+        loop: true,
+      },
+      "left": {
+        from: 4,
+        to: 7,
         speed: 10,
         loop: true,
       },
-    }
+      "right": {
+        from: 8,
+        to: 11,
+        speed: 10,
+        loop: true,
+      },
+      back: {
+        from: 12,
+        to: 15,
+        speed: 10,
+        loop: true,
+      },
+    },
+  });
 
-    }
-  );
+  loadSprite("playeridle", "assets/idleplayer.png", {
+    sliceX: 4,
+    sliceY: 4,
+    anims: {
+      "idle": {
+        from: 0,
+        to: 15,
+        speed: 5,
+        loop: true,
+      },
+    },
+  });
 
-  // idle sprite
-
-  loadSprite(
-    "name",
-
-    // sprite file
-
-    {
-
-      // frame animation
-
-    }
-  );
-
-  // enemy sprite
-
-  loadSprite(
-    "name",
-
-    // enemy file
-  );
-
-  // collectible sprite
-
-  loadSprite(
-    "name",
-
-    // collectible file
-  );
-
-
+  loadSprite("bFly", "assets/btfly-o.png");
+  loadSprite("sparkle", "assets/sparkles.png");
 
   // AUDIO ASSETS
-
-  loadSound(
-    "name",
-
-    // sound file
-  );
-
-  loadSound(
-    "name",
-
-    // sound file
-  );
-
-  loadMusic(
-    "name",
-
-    // music file
-  );
-
+  loadSound("bee", "assets/BEES.mp3");
+  loadSound("beanVoice", "assets/bean_voice.wav");
+  loadSound("sparkleSound", "assets/sparkle.wav");
+  loadMusic("bgm", "assets/bgm.wav");
 
 
   // HELPERS
 
-  function playSoundEffect () {
+  function playBee () {
+    if (!isPlaying) {
+      isPlaying = true;
 
-    // sound logic
+      beeSound = play("bee", {
+        volume: 0.04,
+      });
 
+      beeSound.onEnd(() => {
+        isPlaying = false;
+      });
+    }
   }
-
-
 
   function makePlatform (x, y, w, colorValue) {
-
     add([
-
-      // platform setup
-
+      rect(w, 24),
+      area(),
+      outline(6),
+      pos(x, y),
+      body({
+        isStatic: true
+      }),
+      color(colorValue),
+      "platform"
     ]);
-
   }
 
-
-
-  function spawnCollectible () {
-
+  function spawnSparkle () {
     add([
+      sprite("sparkle"),
+      pos(rand(0, width()), rand(0, height())),
+      scale(rand(0.5, 1.5)),
+      rotate(rand(0, 180)),
+      area(),
+      anchor("center"),
+      "sparkle",
+    ]);
+  }
 
-      // collectible setup
-
+  function spawnBFly () {
+    const fly = add([
+      sprite("bFly"),
+      pos(
+        rand(100, width() - 100),
+        rand(100, height() - 100)
+      ),
+      area(),
+      anchor("center"),
+      "bFly",
     ]);
 
+    wait(rand(3, 30), () => {
+      if (fly.exists()) {
+        destroy(fly);
+      }
+    });
+  }
+
+  function spawnBFlyWave () {
+    const amount = randi(2, 5);
+
+    for (let i = 0; i < amount; i++) {
+      spawnBFly();
+    }
   }
 
 
-
-  function spawnEnemy () {
-
-    const enemy = add([
-
-      // enemy setup
-
-    ]);
-
-    // enemy timer
-
-  }
-
-
-
-  function spawnEnemyWave () {
-
-    // wave logic
-
-  }
-
-
-
-  // LVL 1 SCENE
+  
+  
+  // GAME SCENE SETUP
+  
+  //LVL 1
 
   scene("level1", () => {
 
@@ -220,433 +184,436 @@ nn.on("load", () => {
 
     let facing = RIGHT;
 
+
     const scoreText = add([
-
-      // score display
-
+      text(gameScore.toString(), {
+        size: 24,
+      }),
+      pos(24, 24),
+      color (BLACK),
     ]);
 
     const timer = add([
-
-      // timer display
-
+      text(timeLeft.toFixed(0)),
+      pos(width() - 24, 24),
+      anchor("topright"),
+      color(BLACK)
     ]);
-
-
 
     const player = add([
-
-      // player setup
-
+      sprite("player"),
+      pos(center()),
+      anchor("center"),
+      area(),
+      body({
+        jumpForce: JUMP_FORCE,
+      }),
+      doubleJump(),
     ]);
 
-
-
-    // LEVEL EXIT
-
+    player.play("forward");
+    
     const levelExit = add([
-
-      // exit setup
-
-    ]);
-
-
+    rect(10,height()),
+    pos(width()-10,0),
+    area(),
+      color(GREEN),
+    "levelExit",
+]);
 
     // PLATFORMS
 
-    makePlatform(
+    makePlatform(0, height() - 24, width(), MAGENTA);
+    for (let i = 0; i < 7; i++) {
 
-      // floor platform
+      makePlatform(
 
-    );
+        rand(0, width() - 250),
 
+        height() - 150 - (i * 100),
 
+        rand(50, 300),
 
-    for (let i = 0; i < 5; i++) {
+        rgb(rand(0, 255), 0, rand(0, 255))
 
-      // random platforms
-
-    }
-
-
-
-    // COLLECTIBLES
-
-    for (let i = 0; i < 5; i++) {
-
-      spawnCollectible();
+      );
 
     }
+    // SPARKLES
 
-    // collectible loop
+    for (let i = 0; i < 5; i++) {
+      spawnSparkle();
+    }
 
+    loop(5, spawnSparkle);
 
+    // BFLY SPAWNING
 
-    // ENEMIES
-
-    spawnEnemyWave();
-
-    // enemy loop
-
-
+    spawnBFlyWave();
+    loop(15, spawnBFlyWave);
 
     // CONTROLS
 
     onButtonDown("moveRight", () => {
-
-      // move right
-
+      player.move(SPEED, 0);
+      facing = RIGHT;
+      playBee();
+      player.play("right");
     });
-
-
 
     onButtonDown("moveLeft", () => {
-
-      // move left
-
+      player.move(-SPEED, 0);
+      facing = LEFT;
+      playBee();
+      player.play("left")
     });
-
-
 
     onButtonDown("moveUp", () => {
-
-      // jump logic
-
+      player.doubleJump();
+      player.play('forward')
     });
-
-
 
     onButtonDown("moveDown", () => {
-
-      // move down
-
+      player.move(0, -SPEED);
+      player.play("back")
     });
-
-
 
     // PROJECTILES
 
     function shoot () {
-
       add([
-
-        // projectile setup
-
+        circle(4),
+        color(BLUE),
+        pos(player.pos),
+        anchor("center"),
+        area(),
+        move(facing, 500),
+        offscreen({
+          destroy: true
+        }),
+        "bullet",
       ]);
-
     }
 
-    // shoot controls
+    onGamepadButtonPress("south", shoot);
+    onKeyPress("f", shoot);
 
-
-
-    // CAMERA
-
-    // camera follow
-
-
-
-    // TIMER & JOYSTICK (ANALOG) MOVEMENT
-
+    // TIMER & ANALOG MOVEMENT
     onUpdate(() => {
 
-      // movement logic
+      const moveDir = getGamepadStick("left");
 
-      // timer logic
+      if (moveDir.len() > DEADZONE) {
+        player.move(moveDir.scale(SPEED));
+      }
 
-      // win check
+      timeLeft -= dt();
 
-      // lose check
+      timer.text = timeLeft.toFixed(1);
 
+      if (timeLeft <= 0) {
+        go("win");
+      }
     });
 
+    // COLLISION
 
+    player.onCollide("sparkle", (s) => {
 
-    // COLLISIONS
+      destroy(s);
 
-    player.onCollide("collectible", (item) => {
+      play("sparkleSound");
 
-      // collect logic
-
+      gameScore++;
+      scoreText.text = gameScore.toString();
     });
 
-
-
-    player.onCollide("enemy", () => {
-
-      // lose logic
-
+    player.onCollide("bFly", () => {
+      go("lose");
     });
 
+    onCollide("bullet", "bFly", (bullet, fly) => {
 
+      destroy(bullet);
+      destroy(fly);
 
-    onCollide("bullet", "enemy", (bullet, enemy) => {
-
-      // projectile collision
-
+      gameScore += 5;
+      scoreText.text = gameScore.toString();
     });
-
-
-
-    // TRANSITION EFFECT
-
+    
     const fade = add([
+    rect(width(), height()),
+    pos(0, 0),
+    color(BLACK),
+    opacity(0),
+    fixed(),
+]);
+      player.onCollide("levelExit", () => {
 
-      // fade overlay
+    tween(
+        0,
+        1,
+        0.5,
+        (value) => {
+            fade.opacity = value;
+        },
+        easings.linear
+    );
 
-    ]);
+    wait(0.5, () => {
 
+        spawnSide = "left";
 
-
-    player.onCollide("levelExit", () => {
-
-      // level transition
+        go("level2");
 
     });
 
+});
   });
+  
 
-
-
-  // LVL 2 SCENE
-
+  
+  // LVL 2
   scene("level2", () => {
-
+console.log("LEVEL2");
     setGravity(640);
 
     let facing = RIGHT;
-
-
-
+  
     const scoreText = add([
+    text(gameScore.toString(), {
+        size: 24,
+    }),
+    pos(24, 24),
+      color(BLACK)
+]);
 
-      // score display
+const timer = add([
+    text(timeLeft.toFixed(1)),
+    pos(width() - 24, 24),
+    anchor("topright"),
+  color(BLACK)
+]);
 
-    ]);
-
-
-
-    const timer = add([
-
-      // timer display
-
-    ]);
-
-
+  
 
     const player = add([
-
-      // player setup
-
+        sprite("playeridle"),
+        pos(spawnSide === "left" ? 150
+          : width() - 150,
+            height() / 2
+        ),
+        anchor("center"),
+        area(),
+        body({
+            jumpForce: JUMP_FORCE,
+        }),
+        doubleJump(),
     ]);
 
-
-
-    const returnExit = add([
-
-      // return exit
-
-    ]);
-
-
-
-    // PLATFORMS
-
+    player.play("idle");
+    
+const returnExit = add([
+    rect(10, height()),
+    pos(0,0),
+    area(),
+      color(MAGENTA),
+   // opacity(0),
+    "returnExit",
+]);
+    // Ground
     makePlatform(
-
-      // floor platform
-
+        0,
+        height() - 24,
+        width(),
+       GREEN
     );
 
+    // Random platforms
+    for (let i = 0; i < 12; i++) {
 
-
-    // random platforms
-
-
-
-    // ENEMIES
-
-    spawnEnemyWave();
-
-
-
-    // enemy loop
-
-
-
-    // COLLECTIBLES
-
-    spawnCollectible();
-
-
-
-    // collectible loop
-
-
-
-    // CONTROLS
-
-    // movement controls
-
-
-
-    // PROJECTILES
-
-    function shoot () {
-
-      add([
-
-        // projectile setup
-
-      ]);
+        makePlatform(
+            rand(0, width() - 300),
+            rand(100, height() - 100),
+            rand(100, 350),
+            rgb(0, rand(100, 255), rand(100, 255))
+        );
 
     }
 
+    // Spawn Butterflies
+    spawnBFlyWave();
 
-
-    // COLLISIONS
-
-    player.onCollide("collectible", (item) => {
-
-      // collect logic
-
+    loop(20, () => {
+        spawnBFlyWave();
     });
 
-
-
-    player.onCollide("enemy", () => {
-
-      // lose logic
-
+    // controlls
+    onButtonDown("moveRight", () => {
+        player.move(SPEED, 0);
+        facing = RIGHT;
+        playBee();
     });
 
-
-
-    onCollide("bullet", "enemy", (bullet, enemy) => {
-
-      // projectile collision
-
+    onButtonDown("moveLeft", () => {
+        player.move(-SPEED, 0);
+        facing = LEFT;
+        playBee();
     });
 
-
-
-    // CAMERA
-    // camera scale
-
-    // camera follow
-
-
-
-    // TIMER + ANALOG MOVEMENT
-
-    onUpdate(() => {
-
-      // movement logic
-
-      // timer logic
-
-      // win check
-
-      // lose check
-
+    onButtonDown("moveUp", () => {
+        player.doubleJump();
     });
 
+    function shoot() {
+        add([
+            circle(4),
+            color(YELLOW),
+            pos(player.pos),
+            area(),
+            move(facing, 500),
+            offscreen({ destroy: true }),
+            "bullet",
+        ]);
+    }
 
+    onGamepadButtonPress("south", shoot);
+    onKeyPress("f", shoot);
+    //collision
+    onCollide("bullet", "bFly", (bullet, fly) => {
 
+    destroy(bullet);
+    destroy(fly);
+
+    gameScore += 5;
+
+    scoreText.text = gameScore.toString();
+
+});
+    player.onCollide("bFly", () => {
+    go("lose");
+});
+    //sparkle
+    for (let i = 0; i < 5; i++) {
+    spawnSparkle();
+}
+
+loop(5, spawnSparkle);
+    
+    player.onCollide("sparkle", (s) => {
+
+    destroy(s);
+
+    play("sparkleSound");
+
+    gameScore++;
+
+    scoreText.text = gameScore.toString();
+
+});
+    //camera
+     setCamScale(1.5);
+    player.onUpdate(() => {
+      camPos(player.pos);
+     
+    })
+    
+    //timer + analogue movement
+ onUpdate(() => {
+
+    const moveDir = getGamepadStick("left");
+
+    if (moveDir.len() > DEADZONE) {
+        player.move(moveDir.scale(SPEED));
+    }
+
+    timeLeft -= dt();
+
+    timer.text = timeLeft.toFixed(1);
+
+    scoreText.text = gameScore.toString();
+
+    if (gameScore >= 50) {
+        go("win");
+    }
+
+});
     player.onCollide("returnExit", () => {
 
-      // return transition
+    spawnSide = "right";
 
-    });
+    go("level1");
 
-  });
+});
 
+});
 
-
-  // WIN GAME SCENE
-
-  scene("win", () => {
-
-    add([
-
-      // win text
-
-    ]);
-
-
+  // WIN SCENE
+  scene("win", (finalScore) => {
 
     add([
-
-      // restart text
-
+      text(`YOU WIN!\nScore: ${gameScore}`, {
+        size: 32,
+      }),
+      pos(center()),
+      anchor("center"),
+      color(BLACK),
     ]);
 
-
+    add([
+      text("Press ENTER to play again"),
+      pos(center().add(0, 120)),
+      anchor("center"),
+      color(BLACK),
+    ]);
+    
 
     onKeyPress("enter", () => {
-
-      // reset variables
-
-      // restart game
-
+      gameScore = 0;
+      timeLeft=30;
+      go("level1");
     });
-
   });
 
 
-
-  //LOSE GAME SCENE
-
+  // LOSE SCENE
   scene("lose", () => {
 
     add([
-
-      // lose text
-
+      text("YOU LOSE", {
+        size: 48,
+      }), color(BLACK),
+      pos(center()),
+      anchor("center"),
     ]);
-
-
 
     add([
-
-      // restart text
-
+      text("Press ENTER to try again"),
+      pos(center().add(0, 80)),
+      anchor("center"),
+      color(BLACK),
     ]);
 
-
-
     onKeyPress("enter", () => {
-
-      // reset variables
-
-      // restart game
-
+      gameScore = 0;
+      timeLeft=30;
+      go("level1");
     });
-
   });
 
 
-
-  // START MUSIC ONCE LOADED
-
+  // START MUSIC AFTER LOAD
   onLoad(() => {
-
-    // music start
-
+    bgm = play("bgm", {
+      loop: true,
+      volume: 0.5,
+    });
   });
-
-
 
   onKeyPress("space", () => {
-
-    // music toggle
-
+    bgm.paused = !bgm.paused;
   });
 
-
-
-  // RESET GAME 
-
+  // START GAME
   go("level1");
-
 });
