@@ -29,7 +29,7 @@ buttons: {
     // background color
     
     // background settings
-    background: [222,217,217],
+    background: [125, 154, 184],
   });
 
 
@@ -39,7 +39,7 @@ buttons: {
   const JUMP_FORCE = 500;
   const DEADZONE = 0.15;
 
-  let beeSound;
+  let cluckSound;
   let isPlaying = false;
   let bgm;
   let timeLeft = 30;
@@ -48,13 +48,13 @@ buttons: {
 
 
   // SPRITES
-  loadSprite("player", "assets/playersprite.png", {
+  loadSprite("player", "assets/dogWalk.png", {
     sliceX: 4,
     sliceY: 4,
     anims: {
       forward: {
-        from: 0,
-        to: 3,
+        from: 11,
+        to: 14,
         speed: 5,
         loop: true,
       },
@@ -71,15 +71,15 @@ buttons: {
         loop: true,
       },
       back: {
-        from: 12,
-        to: 15,
+        from: 0,
+        to: 3,
         speed: 10,
         loop: true,
       },
     },
   });
 
-  loadSprite("playeridle", "assets/idleplayer.png", {
+  loadSprite("playeridle", "assets/dogIdle.png", {
     sliceX: 4,
     sliceY: 4,
     anims: {
@@ -92,27 +92,27 @@ buttons: {
     },
   });
 
-  loadSprite("bFly", "assets/btfly-o.png");
-  loadSprite("sparkle", "assets/sparkles.png");
+  loadSprite("chicken", "assets/chicken.png");
+  loadSprite("egg", "assets/Egg_item.png");
 
   // AUDIO ASSETS
-  loadSound("bee", "assets/BEES.mp3");
+  loadSound("chickenSound", "assets/chickenSound.mp3");
   loadSound("beanVoice", "assets/bean_voice.wav");
-  loadSound("sparkleSound", "assets/sparkle.wav");
-  loadMusic("bgm", "assets/bgm.wav");
+  loadSound("collect", "assets/collect.mp3");
+  loadMusic("bgm", "assets/Scarlet Forest.mp3");
 
 
   // HELPERS
 
-  function playBee () {
+  function playChicken () {
     if (!isPlaying) {
       isPlaying = true;
 
-      beeSound = play("bee", {
-        volume: 0.04,
+      cluckSound = play("chickenSound", {
+        volume: 0.05,
       });
 
-      beeSound.onEnd(() => {
+      cluckSound.onEnd(() => {
         isPlaying = false;
       });
     }
@@ -122,7 +122,7 @@ buttons: {
     add([
       rect(w, 24),
       area(),
-      outline(6),
+      outline(1.5),
       pos(x, y),
       body({
         isStatic: true
@@ -132,28 +132,30 @@ buttons: {
     ]);
   }
 
-  function spawnSparkle () {
+  function spawnEgg () {
     add([
-      sprite("sparkle"),
+      sprite("egg"),
       pos(rand(0, width()), rand(0, height())),
       scale(rand(0.5, 1.5)),
       rotate(rand(0, 180)),
       area(),
+      scale(1.2),
       anchor("center"),
-      "sparkle",
+      "egg",
     ]);
   }
 
-  function spawnBFly () {
+  function spawnchicken () {
     const fly = add([
-      sprite("bFly"),
+      sprite("chicken"),
       pos(
         rand(100, width() - 100),
         rand(100, height() - 100)
       ),
       area(),
+      scale(2.5),
       anchor("center"),
-      "bFly",
+      "chicken",
     ]);
 
     wait(rand(3, 30), () => {
@@ -163,11 +165,11 @@ buttons: {
     });
   }
 
-  function spawnBFlyWave () {
+  function spawnChickenWave () {
     const amount = randi(2, 5);
 
     for (let i = 0; i < amount; i++) {
-      spawnBFly();
+      spawnchicken();
     }
   }
 
@@ -205,6 +207,7 @@ buttons: {
       pos(center()),
       anchor("center"),
       area(),
+      scale(1.2),
       body({
         jumpForce: JUMP_FORCE,
       }),
@@ -217,7 +220,7 @@ buttons: {
     rect(10,height()),
     pos(width()-10,0),
     area(),
-      color(GREEN),
+      color(BLUE),
     "levelExit",
 ]);
 
@@ -239,32 +242,32 @@ buttons: {
       );
 
     }
-    // SPARKLES
+    // EGGS
 
     for (let i = 0; i < 5; i++) {
-      spawnSparkle();
+      spawnEgg();
     }
 
-    loop(5, spawnSparkle);
+    loop(5, spawnEgg);
 
-    // BFLY SPAWNING
+    // CHICKEN SPAWNING
 
-    spawnBFlyWave();
-    loop(15, spawnBFlyWave);
+    spawnChickenWave();
+    loop(15, spawnChickenWave);
 
     // CONTROLS
 
     onButtonDown("moveRight", () => {
       player.move(SPEED, 0);
       facing = RIGHT;
-      playBee();
+      playChicken();
       player.play("right");
     });
 
     onButtonDown("moveLeft", () => {
       player.move(-SPEED, 0);
       facing = LEFT;
-      playBee();
+      playChicken();
       player.play("left")
     });
 
@@ -318,21 +321,21 @@ buttons: {
 
     // COLLISION
 
-    player.onCollide("sparkle", (s) => {
+    player.onCollide("egg", (s) => {
 
       destroy(s);
 
-      play("sparkleSound");
+      play("collect");
 
       gameScore++;
       scoreText.text = gameScore.toString();
     });
 
-    player.onCollide("bFly", () => {
+    player.onCollide("chicken", () => {
       go("lose");
     });
 
-    onCollide("bullet", "bFly", (bullet, fly) => {
+    onCollide("bullet", "chicken", (bullet, fly) => {
 
       destroy(bullet);
       destroy(fly);
@@ -417,7 +420,7 @@ const returnExit = add([
     rect(10, height()),
     pos(0,0),
     area(),
-      color(MAGENTA),
+      color(WHITE),
    // opacity(0),
     "returnExit",
 ]);
@@ -441,24 +444,24 @@ const returnExit = add([
 
     }
 
-    // Spawn Butterflies
-    spawnBFlyWave();
+    // Spawn Chicken
+    spawnChickenWave();
 
     loop(20, () => {
-        spawnBFlyWave();
+        spawnChickenWave();
     });
 
     // controlls
     onButtonDown("moveRight", () => {
         player.move(SPEED, 0);
         facing = RIGHT;
-        playBee();
+        playChicken();
     });
 
     onButtonDown("moveLeft", () => {
         player.move(-SPEED, 0);
         facing = LEFT;
-        playBee();
+        playChicken();
     });
 
     onButtonDown("moveUp", () => {
@@ -468,7 +471,7 @@ const returnExit = add([
     function shoot() {
         add([
             circle(4),
-            color(YELLOW),
+            color(WHITE),
             pos(player.pos),
             area(),
             move(facing, 500),
@@ -480,7 +483,7 @@ const returnExit = add([
     onGamepadButtonPress("south", shoot);
     onKeyPress("f", shoot);
     //collision
-    onCollide("bullet", "bFly", (bullet, fly) => {
+    onCollide("bullet", "chicken", (bullet, fly) => {
 
     destroy(bullet);
     destroy(fly);
@@ -490,21 +493,21 @@ const returnExit = add([
     scoreText.text = gameScore.toString();
 
 });
-    player.onCollide("bFly", () => {
+    player.onCollide("chicken", () => {
     go("lose");
 });
-    //sparkle
+    //egg
     for (let i = 0; i < 5; i++) {
-    spawnSparkle();
+    spawnEgg();
 }
 
-loop(5, spawnSparkle);
+loop(5, spawnEgg);
     
-    player.onCollide("sparkle", (s) => {
+    player.onCollide("egg", (s) => {
 
     destroy(s);
 
-    play("sparkleSound");
+    play("collect");
 
     gameScore++;
 
@@ -606,7 +609,7 @@ loop(5, spawnSparkle);
   onLoad(() => {
     bgm = play("bgm", {
       loop: true,
-      volume: 0.5,
+      volume: 0.8,
     });
   });
 
