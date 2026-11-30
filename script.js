@@ -99,7 +99,7 @@ buttons: {
   loadSound("chickenSound", "assets/chickenSound.mp3");
   loadSound("beanVoice", "assets/bean_voice.wav");
   loadSound("collect", "assets/collect.mp3");
-  loadMusic("bgm", "assets/Scarlet Forest.mp3");
+  loadMusic("bgm", "assets/scarletmusic.mp3");
 
 
   // HELPERS
@@ -206,7 +206,10 @@ buttons: {
       sprite("player"),
       pos(center()),
       anchor("center"),
-      area(),
+      area({
+        scale: vec2(0.45, 0.35),
+        offset: vec2(0, 12),
+      }),
       scale(1.2),
       body({
         jumpForce: JUMP_FORCE,
@@ -286,7 +289,7 @@ buttons: {
     function shoot () {
       add([
         circle(4),
-        color(BLUE),
+        color(BLACK),
         pos(player.pos),
         anchor("center"),
         area(),
