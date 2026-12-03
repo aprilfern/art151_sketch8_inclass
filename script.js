@@ -97,7 +97,6 @@ buttons: {
 
   // AUDIO ASSETS
   loadSound("chickenSound", "assets/chickenSound.mp3");
-  loadSound("beanVoice", "assets/bean_voice.wav");
   loadSound("collect", "assets/collect.mp3");
   loadMusic("bgm", "assets/scarletmusic.mp3");
 
